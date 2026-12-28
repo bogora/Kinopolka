@@ -57,6 +57,7 @@ class MainActivity : Activity() {
         Library.listeners += refresh
         open(0)
         play(intent)
+        if (b == null) Update.check { v, _ -> if (v != null && !Update.postponed(v)) { found = v; offer() } }
         if (!Library.allowed()) requestPermissions(arrayOf(Library.permission), 1)
     }
 
@@ -72,10 +73,53 @@ class MainActivity : Activity() {
         }
     }
 
+    /** A new version not offered yet. It waits until this screen is in front, so a film is never interrupted. */
+    private var found: Update.Version? = null
+    private var front = false
+
+    override fun onPause() { front = false; super.onPause() }
+
+    private fun offer() {
+        val v = found ?: return
+        if (!front || isFinishing) return
+        found = null
+        ask(v)
+    }
+
+    private fun ask(v: Update.Version) {
+        var answered = false
+        choose("Вышла версия ${v.name}", listOf("Скачать", "Отложить"), note = v.news) { answered = true; if (it == 0) load(v) else Update.postpone(v) }
+            .setOnDismissListener { if (!answered) Update.postpone(v) }
+    }
+
+    private fun load(v: Update.Version) {
+        var state: Update.Loading? = null
+        var asked = false
+        val d = choose("Скачиваю версию ${v.name}", listOf("Отменить"), note = "0%") { state?.stopped = true }
+        d.setOnDismissListener { if (!asked) state?.stopped = true }
+        state = Update.download(this, v, { d.findViewById<TextView>(NOTE)?.text = "$it%" }) { f, why ->
+            asked = true
+            if (isFinishing) return@download
+            d.dismiss()
+            if (f == null) message("Обновление не установлено", why)
+            else Update.install(this, f) { if (!isFinishing) message("Обновление не установлено", it) }
+        }
+    }
+
+    /** From the settings: answers in any case. */
+    fun checkUpdate(done: () -> Unit) = Update.check { v, ok ->
+        done()
+        if (!front || isFinishing) return@check
+        if (v != null) ask(v) else if (ok) message("Обновлений нет", "У вас последняя версия, ${BuildConfig.VERSION_NAME}.")
+        else message("Не удалось проверить", "Страница с обновлениями не отвечает. Проверьте интернет.")
+    }
+
     override fun onDestroy() { Library.listeners -= refresh; super.onDestroy() }
 
     override fun onResume() {
         super.onResume()
+        front = true
+        offer()
         // New files may have come while the app was in the background.
         if (Library.allowed()) Library.scan()
     }
@@ -412,6 +456,7 @@ class SettingsPage(private val a: MainActivity) : ScrollView(a) {
     private val lines = LinkedHashMap<String, Triple<LinearLayout, TextView, () -> String>>()
     private val folders = column(a)
     private var updating = false
+    private var checking = false
 
     private val columns = listOf(7 to "Маленькие", 6 to "Средние", 5 to "Большие")
 
@@ -440,7 +485,9 @@ class SettingsPage(private val a: MainActivity) : ScrollView(a) {
         box.addView(folders, linear(FILL, WRAP))
         line("Добавить папку", { "" }) { disks() }
         group("О приложении")
-        line("Версия", { BuildConfig.VERSION_NAME }) {}
+        line("Проверить обновление", { if (checking) "Проверяю…" else "Версия ${BuildConfig.VERSION_NAME}" }) {
+            if (!checking) { checking = true; update(); a.checkUpdate { checking = false; update() } }
+        }
         val about = row(a).apply { setPadding(dp(16), dp(12), dp(16), dp(8)) }
         about.addView(ImageView(a).apply { setImageResource(R.drawable.tmdb); contentDescription = "TMDB" }, linear(dp(110), dp(15)))
         about.addView(a.label("This product uses the TMDB API but is not endorsed or certified by TMDB.", 13f, MUTED), linear(0, WRAP, 1f, l = dp(18)))

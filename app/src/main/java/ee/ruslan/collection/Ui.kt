@@ -270,12 +270,15 @@ class PosterView(c: Context, private val captions: Boolean) : LinearLayout(c) {
 }
 
 /** A list to choose one line from. */
+/** The line under the title of a dialog, to change it while the dialog is open. */
+const val NOTE = 0x4B01
+
 fun Activity.choose(title: String, options: List<String>, current: Int = -1, note: String = "", pick: (Int) -> Unit): Dialog {
     val d = Dialog(this)
     d.requestWindowFeature(Window.FEATURE_NO_TITLE)
     val box = column(this).apply { background = round(0xFF1D1933.toInt(), 20); setPadding(dp(24), dp(24), dp(24), dp(20)) }
     box.addView(label(title, 21f, bold = true))
-    if (note.isNotEmpty()) box.addView(label(note, 14f, MUTED), linear(FILL, WRAP, t = dp(8)))
+    if (note.isNotEmpty()) box.addView(label(note, 14f, MUTED, lines = 9).apply { id = NOTE }, linear(FILL, WRAP, t = dp(8)))
     val list = column(this)
     options.forEachIndexed { i, s ->
         list.addView(label((if (i == current) "✓  " else "") + s, 16f, lines = 2).apply {

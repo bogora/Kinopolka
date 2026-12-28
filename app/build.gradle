@@ -14,8 +14,8 @@ android {
         applicationId 'ee.ruslan.collection'
         minSdk 26
         targetSdk 36
-        versionCode 9
-        versionName '0.5.1'
+        versionCode 11
+        versionName '0.6.0'
     }
     buildFeatures { buildConfig true }
     signingConfigs {
@@ -47,4 +47,5 @@ dependencies {
     // Decodes TrueHD, which the box cannot.
     implementation 'org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }
