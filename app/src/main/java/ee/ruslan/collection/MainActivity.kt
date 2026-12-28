@@ -57,6 +57,7 @@ class MainActivity : Activity() {
         Library.listeners += refresh
         open(0)
         play(intent)
+        if (b == null) Update.clean(this)
         if (b == null) Update.check { v, _ -> if (v != null && !Update.postponed(v)) { found = v; offer() } }
         if (!Library.allowed()) requestPermissions(arrayOf(Library.permission), 1)
     }

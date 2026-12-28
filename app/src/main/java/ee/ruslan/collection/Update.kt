@@ -67,13 +67,18 @@ object Update {
     fun postponed(v: Version) = Library.prefs.getString("later", "") == v.name && System.currentTimeMillis() - Library.prefs.getLong("laterAt", 0) in 0 until DAY
     fun postpone(v: Version) = Library.prefs.edit().putString("later", v.name).putLong("laterAt", System.currentTimeMillis()).apply()
 
+    private fun file(c: Context) = File(c.cacheDir, "update.apk")
+
+    /** The file is not needed after the installation, or when the person refused it. */
+    fun clean(c: Context) { file(c).delete() }
+
     class Loading { @Volatile var stopped = false }
 
     /** Downloads and checks the file. [done] gets it, or the reason in words. */
     fun download(c: Context, v: Version, progress: (Int) -> Unit, done: (File?, String) -> Unit): Loading {
         val state = Loading(); val app = c.applicationContext
         thread {
-            val f = File(app.cacheDir, "update.apk")
+            val f = file(app)
             var why = ""
             try {
                 val h = Addons.open(v.url)
