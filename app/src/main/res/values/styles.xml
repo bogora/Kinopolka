@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Tv" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
+    <color name="bg">#0F0D1C</color>
+    <color name="accent">#7C5CFF</color>
+</resources>

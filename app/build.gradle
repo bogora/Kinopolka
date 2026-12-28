@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The signing key lives outside this folder. Every version must be signed with it.
+def keyFile = new File(System.getProperty('user.home'), 'Documents/Moya-kollekciya-key/key.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'ee.ruslan.collection'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'ee.ruslan.collection'
+        minSdk 26
+        targetSdk 36
+        versionCode 8
+        versionName '0.5.0'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        own {
+            if (keyFile.exists()) {
+                storeFile file(key.storeFile)
+                storePassword key.storePassword
+                keyAlias key.keyAlias
+                keyPassword key.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        // Only what the box needs goes in; x86_64 is the test emulator.
+        debug { signingConfig signingConfigs.own; ndk { abiFilters 'armeabi-v7a', 'x86_64' } }
+        release { signingConfig signingConfigs.own; minifyEnabled false; ndk { abiFilters 'armeabi-v7a' } }
+    }
+    packaging { jniLibs { useLegacyPackaging true } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.media3:media3-exoplayer:1.11.2'
+    implementation 'androidx.media3:media3-ui:1.11.2'
+    // Decodes TrueHD, which the box cannot.
+    implementation 'org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1'
+    testImplementation 'junit:junit:4.13.2'
+}

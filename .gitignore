@@ -1,0 +1,15 @@
+# Ключ подписи никогда не должен попасть в git.
+*.p12
+*.jks
+*.keystore
+key.properties
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.apk
+*.aab
+*.mkv
+*.log
+Thumbs.db

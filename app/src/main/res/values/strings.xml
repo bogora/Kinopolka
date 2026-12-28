@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Видимое название приложения. После смены запустить tools/banner.ps1 и собрать заново. -->
+    <string name="app_name">Kinopolka</string>
+</resources>
