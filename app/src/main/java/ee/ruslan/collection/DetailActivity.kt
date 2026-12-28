@@ -147,7 +147,7 @@ class DetailActivity : Activity() {
             }, linear(WRAP, WRAP, l = dp(12)))
             if (had) mainButton().requestFocus()
         }
-        val needAgain = stop?.started == true && c.kind == MOVIE
+        val needAgain = stop?.started == true
         if (needAgain && again.parent == null) buttons.addView(again, if (many) files.size else 1, linear(WRAP, WRAP, l = dp(12)))
         if (!needAgain && again.parent != null) { if (again.hasFocus()) mainButton().requestFocus(); buttons.removeView(again) }
         for (i in 0 until buttons.childCount) (buttons.getChildAt(i) as TextView).let { v ->
@@ -184,6 +184,13 @@ class DetailActivity : Activity() {
         startActivity(Intent(this, PlayerActivity::class.java).putExtra("card", key).putExtra("path", file.path).putExtra("start", fromStart))
     }
 
+    /** An episode left halfway asks where to start, like a film does. */
+    private fun open(f: VideoFile) {
+        val stop = card?.let { Library.stop(it, f) }
+        if (stop?.started != true) return play(f)
+        choose("${f.season} сезон, ${f.episode} серия", listOf("Продолжить с ${clock(stop.position)}", "Смотреть с начала"), -1) { play(f, fromStart = it == 1) }
+    }
+
     private inner class Episodes : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         init { setHasStableIds(true) }
         override fun getItemCount() = list().size
@@ -191,7 +198,7 @@ class DetailActivity : Activity() {
         override fun onCreateViewHolder(p: ViewGroup, t: Int): RecyclerView.ViewHolder {
             val v = EpisodeView()
             val h = object : RecyclerView.ViewHolder(v) {}
-            v.setOnClickListener { list().getOrNull(h.bindingAdapterPosition)?.let { play(it) } }
+            v.setOnClickListener { list().getOrNull(h.bindingAdapterPosition)?.let { open(it) } }
             return h
         }
         override fun onBindViewHolder(h: RecyclerView.ViewHolder, i: Int) = (h.itemView as EpisodeView).show(list()[i])

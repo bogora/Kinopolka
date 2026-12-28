@@ -413,7 +413,6 @@ class SettingsPage(private val a: MainActivity) : ScrollView(a) {
     private val folders = column(a)
     private var updating = false
 
-    private val languages = listOf("eng" to "Английский", "rus" to "Русский", "" to "Как в файле")
     private val columns = listOf(7 to "Маленькие", 6 to "Средние", 5 to "Большие")
 
     init {
@@ -421,9 +420,8 @@ class SettingsPage(private val a: MainActivity) : ScrollView(a) {
         addView(box)
         box.addView(a.label("Настройки", 28f, bold = true))
         group("Просмотр")
-        option("Язык озвучки", "audio", "eng", languages)
         option("Звук", "sound", "direct", listOf("direct" to "Напрямую на телевизор", "decode" to "Обрабатывать в приставке"))
-        option("Субтитры", "subs", "rus", listOf("rus" to "Русские", "eng" to "Английские", "off" to "Выключены"))
+        line("Субтитры", { if (Library.noSubtitles) "Выключены во всех фильмах" else "Включены" }) { Library.noSubtitles = !Library.noSubtitles; update() }
         group("Коллекция")
         line("Вид постеров", { if (Library.prefs.getBoolean("oneRow", true)) "Один ряд" else "Сетка" }) {
             Library.prefs.edit().putBoolean("oneRow", !Library.prefs.getBoolean("oneRow", true)).apply(); update()

@@ -304,6 +304,15 @@ object Library {
     fun saveStop(f: VideoFile, position: Long, duration: Long) =
         prefs.edit().putString(stopKey(f), "$position,$duration,${System.currentTimeMillis()}").apply()
 
+    /** The sound ([text] = false) or subtitle line chosen for this film or series; "off" when the subtitles were turned off. */
+    fun line(c: Card, text: Boolean): String? = prefs.getString((if (text) "subs|" else "audio|") + c.key, null)
+    fun rememberLine(c: Card, text: Boolean, line: String) = prefs.edit().putString((if (text) "subs|" else "audio|") + c.key, line).apply()
+
+    /** Subtitles are turned off for every film in the settings. */
+    var noSubtitles: Boolean
+        get() = prefs.getString("subs", null) == "off"
+        set(off) = prefs.edit().putString("subs", if (off) "off" else "on").apply()
+
     fun rememberVersion(c: Card, path: String) = prefs.edit().putString("version|${c.key}", path).apply()
     fun lastVersion(c: Card) = c.versions.indexOfFirst { it.path == prefs.getString("version|${c.key}", null) }.coerceAtLeast(0)
 

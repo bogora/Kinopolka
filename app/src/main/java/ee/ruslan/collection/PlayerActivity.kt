@@ -103,7 +103,7 @@ class PlayerActivity : Activity(), Watcher {
         Log.i("Player", "start at ${from / 1000}s")
         val v = PlayerView(this).apply { useController = false; isFocusable = false }; picture = v
         root.addView(v, 0, frame(FILL, FILL))
-        val p = Exo(this, v, file.path, from, plain || Library.prefs.getString("sound", "direct") == "decode", this)
+        val p = Exo(this, v, card, file.path, from, plain || Library.prefs.getString("sound", "direct") == "decode", this)
         player = p
         // The TV needs a moment to switch, and the first seconds of the film should not be lost in it.
         if (Build.VERSION.SDK_INT >= 30 && Screen.match(this, Screen.frameRate(File(file.path)))) handler.postDelayed({ if (player === p) p.going = true }, 2500)
